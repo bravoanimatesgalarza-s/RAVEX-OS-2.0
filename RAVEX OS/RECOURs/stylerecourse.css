@@ -1,0 +1,159 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #09090d;
+  color: #f4f0ff;
+  font-family: Arial, sans-serif;
+}
+
+.app {
+  width: min(900px, 92%);
+  margin: 40px auto;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo {
+  background: #812bff;
+  padding: 15px;
+  border-radius: 14px;
+  font-weight: bold;
+  font-size: 24px;
+}
+
+header h1 {
+  margin: 0;
+  letter-spacing: 3px;
+}
+
+header p, footer {
+  color: #89849b;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.intro {
+  margin: 55px 0 25px;
+}
+
+.tag {
+  color: #bd91ff;
+  font-size: 12px;
+}
+
+.intro h2 {
+  font-size: 34px;
+  margin-bottom: 8px;
+}
+
+.intro p, .scanner p {
+  color: #a6a0b4;
+}
+
+.scanner, .results {
+  background: #15141d;
+  border: 1px solid #30283e;
+  border-radius: 18px;
+  padding: 28px;
+  margin-bottom: 20px;
+}
+
+.scanner {
+  text-align: center;
+}
+
+.scan-icon {
+  font-size: 42px;
+  color: #ad72ff;
+}
+
+button {
+  border: 0;
+  padding: 13px 20px;
+  border-radius: 9px;
+  margin: 8px;
+  cursor: pointer;
+  background: #852cff;
+  color: white;
+  font-weight: bold;
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.progress {
+  height: 7px;
+  background: #30283e;
+  border-radius: 10px;
+  margin-top: 25px;
+  overflow: hidden;
+}
+
+#progressBar {
+  width: 0%;
+  height: 100%;
+  background: #a75cff;
+  transition: width .2s;
+}
+
+.stats {
+  display: flex;
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.stats div {
+  background: #211d2b;
+  padding: 18px;
+  border-radius: 12px;
+  flex: 1;
+}
+
+.stats strong, .stats span {
+  display: block;
+}
+
+.stats strong {
+  font-size: 25px;
+  color: #bd91ff;
+}
+
+.stats span {
+  color: #aaa2ba;
+  font-size: 12px;
+}
+
+.preview {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px;
+}
+
+.preview img {
+  width: 100%;
+  height: 120px;
+  object-fit: contain;
+  background: #25212f;
+  border-radius: 10px;
+}
+
+.item {
+  font-size: 12px;
+  color: #bcb5ca;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+}

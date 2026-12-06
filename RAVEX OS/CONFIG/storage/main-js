@@ -1,0 +1,333 @@
+
+import { themes } from "./modules/themes.js";
+import { wallpapers } from "./modules/wallpapers.js";
+import { iconSettings } from "./modules/icons.js";
+import { windowSettings } from "./modules/windows.js";
+
+import { applyTheme } from "./engine/theme-engine.js";
+import {
+  applyWallpaper,
+  applyCustomWallpaper
+} from "./engine/wallpaper-engine.js";
+import { applyDesktopSettings } from "./engine/desktop-engine.js";
+import { applyInterfaceSettings } from "./engine/interface-engine.js";
+
+import {
+  loadSettings,
+  saveSettings
+} from "./storage/settings.js";
+
+import {
+  loadProfiles,
+  saveProfiles
+} from "./storage/profiles.js";
+
+const content = document.getElementById("pageContent");
+const title = document.getElementById("pageTitle");
+const saveButton = document.getElementById("saveButton");
+
+let settings = loadSettings();
+let profiles = loadProfiles();
+let customWallpaperURL = null;
+
+function applyAll() {
+  const theme = themes[settings.theme] || themes["ravex-violet"];
+
+  applyTheme(theme);
+
+  const wallpaper = wallpapers.find(
+    item => item.id === settings.wallpaper
+  );
+
+  if (wallpaper) applyWallpaper(wallpaper);
+
+  applyDesktopSettings(settings.desktop);
+  applyInterfaceSettings(settings.windows);
+}
+
+function renderThemes() {
+  content.innerHTML = `
+    <div class="panel">
+      <h2>Theme Library</h2>
+      <p class="muted">Choose your RAVEX appearance.</p>
+      <div class="grid">
+        ${Object.entries(themes).map(([id, theme]) => `
+          <article class="item">
+            <div class="color-preview"
+              style="background:${theme.accent}"></div>
+            <h3>${theme.name}</h3>
+            <p>${id}</p>
+            <button data-theme="${id}">Apply theme</button>
+          </article>
+        `).join("")}
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Custom accent color</h3>
+      <input type="color" id="customColor"
+        value="${themes[settings.theme].accent}">
+      <button class="primary" id="applyColor">Apply color</button>
+    </div>
+  `;
+
+  content.querySelectorAll("[data-theme]").forEach(button => {
+    button.addEventListener("click", () => {
+      settings.theme = button.dataset.theme;
+      applyAll();
+      renderThemes();
+    });
+  });
+
+  document.getElementById("applyColor").onclick = () => {
+    const color = document.getElementById("customColor").value;
+
+    document.documentElement.style.setProperty(
+      "--accent",
+      color
+    );
+
+    settings.customAccent = color;
+  };
+}
+
+function renderWallpapers() {
+  content.innerHTML = `
+    <div class="panel">
+      <h2>Wallpaper Library</h2>
+      <div class="grid">
+        ${wallpapers.map(wallpaper => `
+          <article class="item">
+            <div class="color-preview"
+              style="background:${wallpaper.value || "#171222"}"></div>
+            <h3>${wallpaper.name}</h3>
+            <button data-wallpaper="${wallpaper.id}">
+              Select
+            </button>
+          </article>
+        `).join("")}
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Custom wallpaper</h3>
+      <p class="muted">Choose a local image (PNG, JPEG or WebP).</p>
+      <input type="file" id="wallpaperFile"
+        accept="image/png,image/jpeg,image/webp">
+    </div>
+  `;
+
+  content.querySelectorAll("[data-wallpaper]").forEach(button => {
+    button.addEventListener("click", () => {
+      settings.wallpaper = button.dataset.wallpaper;
+
+      if (customWallpaperURL) {
+        URL.revokeObjectURL(customWallpaperURL);
+        customWallpaperURL = null;
+      }
+
+      applyAll();
+    });
+  });
+
+  document.getElementById("wallpaperFile").onchange = event => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    try {
+      const url = applyCustomWallpaper(file);
+
+      if (customWallpaperURL) {
+        URL.revokeObjectURL(customWallpaperURL);
+      }
+
+      customWallpaperURL = url;
+      settings.wallpaper = "custom-session";
+    } catch (error) {
+      alert(error.message);
+    }
+  };
+}
+
+function renderDesktop() {
+  content.innerHTML = `
+    <div class="panel">
+      <h2>Desktop settings</h2>
+
+      <div class="field">
+        <label>Icon size</label>
+        <select id="iconSize">
+          ${iconSettings.sizes.map(size => `
+            <option value="${size.id}"
+              ${settings.desktop.iconSize === size.id ? "selected" : ""}>
+              ${size.name}
+            </option>
+          `).join("")}
+        </select>
+      </div>
+
+      <div class="field">
+        <label>
+          <input type="checkbox" id="animations"
+            ${settings.desktop.animations ? "checked" : ""}>
+          Enable animations
+        </label>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("iconSize").onchange = event => {
+    settings.desktop.iconSize = event.target.value;
+    applyAll();
+  };
+
+  document.getElementById("animations").onchange = event => {
+    settings.desktop.animations = event.target.checked;
+    applyAll();
+  };
+}
+
+function renderWindows() {
+  content.innerHTML = `
+    <div class="panel">
+      <h2>Window appearance</h2>
+
+      <div class="field">
+        <label>
+          <input type="checkbox" id="rounded"
+            ${settings.windows.roundedCorners ? "checked" : ""}>
+          Rounded corners
+        </label>
+      </div>
+
+      <div class="field">
+        <label>
+          <input type="checkbox" id="transparency"
+            ${settings.windows.transparency ? "checked" : ""}>
+          Transparency preference
+        </label>
+      </div>
+
+      <div class="field">
+        <label>
+          <input type="checkbox" id="shadows"
+            ${settings.windows.shadows ? "checked" : ""}>
+          Window shadows
+        </label>
+      </div>
+    </div>
+  `;
+
+  ["rounded", "transparency", "shadows"].forEach(id => {
+    document.getElementById(id).onchange = event => {
+      const key = {
+        rounded: "roundedCorners",
+        transparency: "transparency",
+        shadows: "shadows"
+      }[id];
+
+      settings.windows[key] = event.target.checked;
+      applyAll();
+    };
+  });
+}
+
+function renderProfiles() {
+  content.innerHTML = `
+    <div class="panel">
+      <h2>Personalization profiles</h2>
+      <p class="muted">Choose a complete appearance.</p>
+
+      <div class="grid">
+        ${Object.keys(profiles).map(name => `
+          <article class="item">
+            <h3>${name}</h3>
+            <p>Theme: ${profiles[name].theme}</p>
+            <button data-profile="${name}">Activate profile</button>
+          </article>
+        `).join("")}
+      </div>
+    </div>
+  `;
+
+  content.querySelectorAll("[data-profile]").forEach(button => {
+    button.addEventListener("click", () => {
+      const profile = profiles[button.dataset.profile];
+
+      settings = {
+        ...settings,
+        ...profile,
+        desktop: {
+          ...settings.desktop,
+          ...profile.desktop
+        }
+      };
+
+      applyAll();
+      renderProfiles();
+    });
+  });
+}
+
+function renderHome() {
+  content.innerHTML = `
+    <div class="panel">
+      <h2>Welcome to MAIN-PERSONALIZE</h2>
+      <p class="muted">
+        Manage the appearance of your entire RAVEX experience.
+      </p>
+      <div class="grid">
+        <article class="item">
+          <h3>Theme</h3>
+          <p>${themes[settings.theme]?.name || "Custom theme"}</p>
+        </article>
+        <article class="item">
+          <h3>Wallpaper</h3>
+          <p>${settings.wallpaper}</p>
+        </article>
+        <article class="item">
+          <h3>Icon size</h3>
+          <p>${settings.desktop.iconSize}</p>
+        </article>
+      </div>
+    </div>
+  `;
+}
+
+const pages = {
+  home: ["Overview", renderHome],
+  themes: ["Themes", renderThemes],
+  wallpapers: ["Wallpapers", renderWallpapers],
+  desktop: ["Desktop", renderDesktop],
+  windows: ["Windows", renderWindows],
+  profiles: ["Profiles", renderProfiles]
+};
+
+document.querySelectorAll(".nav").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".nav").forEach(nav => {
+      nav.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    const page = pages[button.dataset.page];
+
+    title.textContent = page[0];
+    page[1]();
+  });
+});
+
+saveButton.addEventListener("click", () => {
+  saveSettings(settings);
+  saveProfiles(profiles);
+
+  saveButton.textContent = "Saved ✓";
+
+  setTimeout(() => {
+    saveButton.textContent = "Save changes";
+  }, 1500);
+});
+
+applyAll();
+renderHome();

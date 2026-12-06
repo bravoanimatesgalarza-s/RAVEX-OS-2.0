@@ -1,0 +1,57 @@
+
+const PROFILE_KEY = "ravex.personalize.profiles.v1";
+
+export const defaultProfiles = {
+  GAMING: {
+    theme: "midnight",
+    wallpaper: "midnight",
+    desktop: {
+      iconSize: "large",
+      animations: true
+    }
+  },
+
+  WORK: {
+    theme: "pure-light",
+    wallpaper: "default",
+    desktop: {
+      iconSize: "medium",
+      animations: false
+    }
+  },
+
+  CREATIVE: {
+    theme: "neon",
+    wallpaper: "violet",
+    desktop: {
+      iconSize: "large",
+      animations: true
+    }
+  },
+
+  "MY RAVEX": {
+    theme: "ravex-violet",
+    wallpaper: "default",
+    desktop: {
+      iconSize: "medium",
+      animations: true
+    }
+  }
+};
+
+export function loadProfiles() {
+  try {
+    return {
+      ...defaultProfiles,
+      ...JSON.parse(
+        localStorage.getItem(PROFILE_KEY) || "{}"
+      )
+    };
+  } catch {
+    return structuredClone(defaultProfiles);
+  }
+}
+
+export function saveProfiles(profiles) {
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(profiles));
+}

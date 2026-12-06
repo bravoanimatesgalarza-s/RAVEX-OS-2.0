@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "theme": "ravex-violet",
+  "appearance": {
+    "mode": "dark",
+    "accentColor": "#852CFF"
+  },
+  "wallpaper": {
+    "type": "default",
+    "source": "default-wallpaper"
+  },
+  "desktop": {
+    "iconSize": "medium",
+    "animations": true
+  },
+  "windows": {
+    "roundedCorners": true,
+    "transparency": false
+  }
+}

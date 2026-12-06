@@ -1,0 +1,30 @@
+
+/* MAIN-PERSONALIZE ENGINE EFFECTS */
+
+[data-rounded="false"] .mock-window,
+[data-rounded="false"] .item {
+  border-radius: 3px;
+}
+
+[data-shadows="true"] .mock-window {
+  box-shadow: 0 8px 25px #00000055;
+}
+
+[data-icon-size="small"] {
+  --desktop-icon-size: 32px;
+}
+
+[data-icon-size="medium"] {
+  --desktop-icon-size: 48px;
+}
+
+[data-icon-size="large"] {
+  --desktop-icon-size: 64px;
+}
+
+[data-animations="false"] *,
+[data-animations="false"] *::before,
+[data-animations="false"] *::after {
+  transition: none !important;
+  animation: none !important;
+}

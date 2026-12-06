@@ -1,0 +1,60 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RAVEX Resource Renderer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="logo">R_</div>
+      <div>
+        <h1>RAVEX</h1>
+        <p>RESOURCE RENDERER 2.0 de RAVEX OS </p>
+      </div>
+    </header>
+
+    <section class="intro">
+      <span class="tag">RAVEX OS 2.0</span>
+      <h2>Resource Scanner</h2>
+      <p>Escanea y organiza recursos visuales sin modificar los originales.</p>
+    </section>
+
+    <section class="scanner">
+      <div class="scan-icon">◈</div>
+      <h3>Seleccionar recursos</h3>
+      <p>Selecciona una carpeta para comenzar el análisis.</p>
+
+      <input type="file" id="folderInput"
+        webkitdirectory multiple hidden>
+
+      <button id="selectButton">Elegir carpeta</button>
+      <button id="scanButton" disabled>Iniciar el  escaneo</button>
+
+      <div class="progress">
+        <div id="progressBar"></div>
+      </div>
+      <p id="status">Esperando recursos...</p>
+    </section>
+
+    <section class="results">
+      <h3>Resultados del escaneo</h3>
+      <div class="stats">
+        <div><strong id="total">0</strong><span>Archivos</span></div>
+        <div><strong id="accepted">0</strong><span>Recursos</span></div>
+        <div><strong id="ignored">0</strong><span>Excluidos</span></div>
+      </div>
+
+      <div id="preview" class="preview"></div>
+      <div id="report"></div>
+    </section>
+
+    <footer>RAVEX SOFTWARE By GRUMPYCASE.ing· RESOURCE SYSTEM</footer>
+  </main>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
